@@ -11,6 +11,12 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    // Relasi: 1 User memiliki banyak TV Show
+    public function tvShows()
+    {
+        return $this->hasMany(TvShow::class);
+    }
+
     protected $fillable = [
         'name',
         'email',

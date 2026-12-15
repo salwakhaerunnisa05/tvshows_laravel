@@ -3,15 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\TvShow;
 use Illuminate\Http\Request;
 
 class TvShowController extends Controller
 {
-    // Ambil semua data (GET /api/tv-shows)
-    public function index()
+    // Ambil hanya daftar kartun milik akun yang sedang login (GET /api/tv-shows)
+    public function index(Request $request)
     {
-        $shows = TvShow::all();
+        $shows = $request->user()->tvShows()->latest()->get();
 
         return response()->json([
             'status' => 'success',
@@ -19,20 +18,22 @@ class TvShowController extends Controller
         ]);
     }
 
-    // Tambah data baru dari Postman (POST /api/tv-shows)
+    // Tambah kartun baru otomatis terikat ke akun yang sedang login (POST /api/tv-shows)
     public function store(Request $request)
     {
-        $request->validate([
-            'title' => 'required',
-            'subtitle' => 'required',
-            'channel' => 'required',
-            'category' => 'required',
-            'image_url',
-            'description' => 'required',
-            
+        $validated = $request->validate([
+            'title' => 'required|string',
+            'subtitle' => 'required|string',
+            'channel' => 'required|string',
+            'category' => 'required|string',
+            'rating' => 'nullable|string',
+            'seasons' => 'nullable|string',
+            'image_url' => 'required|string',
+            'description' => 'required|string',
+            'episodes' => 'required|array',
         ]);
 
-        $show = TvShow::create($request->all());
+        $show = $request->user()->tvShows()->create($validated);
 
         return response()->json([
             'status' => 'success',
@@ -40,10 +41,10 @@ class TvShowController extends Controller
         ], 201);
     }
 
-    // Lihat 1 data (GET /api/tv-shows/{id})
-    public function show($id)
+    // Lihat 1 kartun milik akun yang sedang login (GET /api/tv-shows/{id})
+    public function show(Request $request, $id)
     {
-        $show = TvShow::findOrFail($id);
+        $show = $request->user()->tvShows()->findOrFail($id);
 
         return response()->json([
             'status' => 'success',
@@ -51,10 +52,10 @@ class TvShowController extends Controller
         ]);
     }
 
-    // Ubah data (PUT /api/tv-shows/{id})
+    // Ubah kartun milik akun yang sedang login (PUT /api/tv-shows/{id})
     public function update(Request $request, $id)
     {
-        $show = TvShow::findOrFail($id);
+        $show = $request->user()->tvShows()->findOrFail($id);
         $show->update($request->all());
 
         return response()->json([
@@ -63,10 +64,10 @@ class TvShowController extends Controller
         ]);
     }
 
-    // Hapus data (DELETE /api/tv-shows/{id})
-    public function destroy($id)
+    // Hapus kartun milik akun yang sedang login (DELETE /api/tv-shows/{id})
+    public function destroy(Request $request, $id)
     {
-        $show = TvShow::findOrFail($id);
+        $show = $request->user()->tvShows()->findOrFail($id);
         $show->delete();
 
         return response()->json([

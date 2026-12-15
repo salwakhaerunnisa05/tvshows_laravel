@@ -9,10 +9,10 @@ class TvShow extends Model
 {
     use HasFactory;
 
-    // Gunakan nama tabel standar Laravel dengan garis bawah
     protected $table = 'tv_shows';
 
     protected $fillable = [
+        'user_id',
         'title',
         'subtitle',
         'channel',
@@ -21,9 +21,16 @@ class TvShow extends Model
         'seasons',
         'image_url',
         'description',
+        'episodes',
     ];
 
     protected $casts = [
         'episodes' => 'array',
     ];
+
+    // Relasi ke pemilik akun
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

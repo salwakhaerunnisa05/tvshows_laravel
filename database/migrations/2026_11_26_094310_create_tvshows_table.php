@@ -7,12 +7,13 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Membuat tabel tv_shows dengan relasi user_id agar setiap akun punya daftar kartun sendiri
      */
     public function up(): void
     {
         Schema::create('tv_shows', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('title');
             $table->string('subtitle');
             $table->string('channel');
@@ -21,15 +22,13 @@ return new class extends Migration
             $table->string('seasons')->default('1 Musim');
             $table->text('image_url');
             $table->text('description');
+            $table->json('episodes');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('tvshows');
+        Schema::dropIfExists('tv_shows');
     }
 };
